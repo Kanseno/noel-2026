@@ -504,6 +504,7 @@ $("replay").addEventListener("click", () => {
   flight = null; paper = []; misses = 0;
   $("hint").textContent = HINT;
   delete body.dataset.flying; body.dataset.phase = "kick";
+  sfx.restart(); sfx.whistle();
   $("kick").focus({ focusVisible: false });
 });
 
@@ -523,7 +524,8 @@ $("calendar").addEventListener("click", () => {
 const sfx = (() => {
   let ac, out, muted = false;
   // iOS : sans ceci, le bouton silencieux de l'iPhone coupe aussi le son de la page.
-  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* non pris en charge */ }
+  const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* non pris en charge */ } };
+  session("playback");
   const unlock = () => {
     try {
       if (!ac) {
@@ -537,6 +539,14 @@ const sfx = (() => {
         const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, ac.sampleRate); s.connect(out); s.start();
       }
     } catch { /* pas de son, la surprise continue */ }
+  };
+  // Après une interruption (agenda, autre appli, verrouillage), iOS peut laisser un moteur
+  // audio « actif » mais muet. On repart donc d'un moteur neuf à chaque partie.
+  const restart = () => {
+    const old = ac; ac = out = null;
+    if (old) old.close().catch(() => {});
+    session("auto"); session("playback");
+    unlock();
   };
   // iOS n'autorise le son que pendant un geste, et pas toujours le même selon la version.
   for (const type of ["touchend", "pointerup", "click", "keydown"]) document.addEventListener(type, unlock, { capture: true, passive: true });
@@ -562,7 +572,7 @@ const sfx = (() => {
     $("sound").textContent = muted ? "Activer le son" : "Couper le son";
   });
   return {
-    crowd,
+    crowd, restart,
     thump: safe(t => {
       // assez aigu pour exister sur un haut-parleur de téléphone
       const o = ac.createOscillator();
