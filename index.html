@@ -23,8 +23,9 @@
   --green: #1D5B50;
   --thistle: #B48AE0;
   --ease: cubic-bezier(.7, 0, .15, 1);
+  --vh: 1dvh; /* remplacé en JS par la hauteur réellement visible (barres du navigateur iOS) */
   /* billet : largeur, position, hauteur de l'affiche, hauteur du papier */
-  --w: min(80vw, 760px); --y: 27vh; --head: min(29vh, 250px); --paper: min(29vh, 260px);
+  --w: min(80vw, 760px); --y: calc(27 * var(--vh)); --head: min(calc(29 * var(--vh)), 250px); --paper: min(calc(29 * var(--vh)), 260px);
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: var(--blue); }
@@ -42,18 +43,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 #scene.aiming { cursor: grabbing; }
 .intro {
-  position: fixed; left: 6vw; top: 13vh; width: 38vw;
+  position: fixed; left: 6vw; top: calc(13 * var(--vh)); width: 38vw;
   pointer-events: none; transition: opacity .35s;
 }
 .intro h1 { font-size: clamp(2.6rem, 6.2vw, 6.4rem); }
 .intro p { margin-top: 1.4rem; font-size: clamp(1.0625rem, 1.5vw, 1.375rem); max-width: 30ch; min-height: 3em; text-wrap: balance; }
 .kick {
-  position: fixed; left: 6vw; bottom: 7vh; padding: .8rem 1.4rem;
+  position: fixed; left: 6vw; bottom: calc(7 * var(--vh)); padding: .8rem 1.4rem;
   border: 0; border-radius: 4px; background: var(--navy); font-weight: 700;
 }
 .kick:focus-visible { outline-color: var(--red); }
 .sound {
-  position: fixed; right: max(1rem, 2vw); top: max(1rem, 2vh); z-index: 5;
+  position: fixed; right: max(1rem, 2vw); top: max(1rem, calc(2 * var(--vh))); z-index: 5;
   min-height: 44px; padding: 0 .75rem; border: 0; background: none; font-size: .9375rem;
   text-decoration: underline; text-underline-offset: .25em;
 }
@@ -66,7 +67,7 @@ body[data-flying] .kick { visibility: hidden; }
 body[data-phase="tickets"] .wrap { visibility: visible; }
 
 .place {
-  position: fixed; z-index: 2; top: 0; width: 50vw; height: 100vh; height: 100dvh;
+  position: fixed; z-index: 2; top: 0; width: 50vw; height: calc(100 * var(--vh));
   overflow: hidden; visibility: hidden; color: var(--navy); background: var(--snow);
   transition: transform .5s cubic-bezier(.2, .9, .25, 1), left 1s var(--ease), top 1s var(--ease),
     width 1s var(--ease), height 1s var(--ease), border-radius 1s var(--ease);
@@ -76,7 +77,7 @@ body[data-phase="tickets"] .wrap { visibility: visible; }
 body:not([data-phase="kick"]) .place { visibility: visible; }
 body[data-phase="names"] .place { transform: none; }
 body[data-phase="tickets"] .place { top: var(--y); width: calc(var(--w) / 2); height: var(--head); transform: none; }
-body[data-phase="tickets"] .france { left: calc(50vw - var(--w) / 2); border-radius: 10px 0 0 0; }
+body[data-phase="tickets"] .france { left: calc(50vw - var(--w) / 2); width: calc(var(--w) / 2 + 1px); border-radius: 10px 0 0 0; }
 body[data-phase="tickets"] .ecosse { left: 50vw; border-radius: 0 10px 0 0; }
 
 /* le drapeau remplit le panneau, puis se découpe en écusson (points calculés en JS) */
@@ -119,33 +120,33 @@ body[data-phase="tickets"] .ticket { visibility: visible; transform: none; trans
 
 .outro { position: fixed; z-index: 3; left: 0; right: 0; text-align: center; opacity: 0; visibility: hidden; }
 body[data-phase="tickets"] .outro { opacity: 1; visibility: visible; transition: opacity .6s 1s; }
-.outro.top { top: 4vh; padding: 0 1rem; }
+.outro.top { top: calc(4 * var(--vh)); padding: 0 1rem; }
 .outro h2 { font-size: clamp(2.5rem, 4.6vw, 4.4rem); outline: 0; }
 .outro .gift { font-size: clamp(1.15rem, 2.2vw, 1.9rem); font-weight: 750; font-stretch: 88%; line-height: 1.3; }
-.outro.bottom { bottom: max(3vh, env(safe-area-inset-bottom)); }
+.outro.bottom { bottom: max(calc(3 * var(--vh)), env(safe-area-inset-bottom)); }
 .message { margin-bottom: .5rem; }
 .actions { display: flex; justify-content: center; align-items: center; gap: .75rem 1.5rem; flex-wrap: wrap; }
 .actions button { min-height: 44px; border: 0; background: none; text-decoration: underline; text-underline-offset: .25em; }
 .actions .main { padding: 0 1.25rem; border-radius: 4px; background: var(--snow); color: var(--navy); font-weight: 750; text-decoration: none; }
 
 @media (max-aspect-ratio: 1/1) {
-  .intro { left: 1.5rem; right: 1.5rem; top: max(4rem, 8vh); width: auto; }
-  .intro h1 { font-size: clamp(2.5rem, 11.5vw, 5.5rem); }
-  .intro p { margin-top: .9rem; }
-  .kick { left: 50%; translate: -50% 0; bottom: 2.5vh; }
-  :root { --w: min(90vw, 500px); --y: max(23vh, 176px); --head: min(23vh, 230px); --paper: max(30vh, 200px); }
-  .place { width: 100vw; height: 50vh; height: 50dvh; }
+  .intro { left: 1.5rem; right: 1.5rem; top: max(3.5rem, calc(8 * var(--vh))); width: auto; }
+  .intro h1 { font-size: min(11.5vw, calc(5.7 * var(--vh)), 5.5rem); }
+  .intro p { margin-top: .6rem; }
+  .kick { left: 50%; translate: -50% 0; bottom: calc(2.5 * var(--vh)); }
+  :root { --w: min(90vw, 500px); --y: max(calc(23 * var(--vh)), 176px); --head: min(calc(23 * var(--vh)), 230px); --paper: max(calc(30 * var(--vh)), 200px); }
+  .place { width: 100vw; height: calc(50 * var(--vh)); }
   .france, .ecosse { left: 0; }
   .france { transform: translateY(-101%); }
-  .ecosse { top: 50vh; top: 50dvh; transform: translateY(101%); }
-  .outro.top { top: max(3.25rem, 6.5vh); }
+  .ecosse { top: calc(50 * var(--vh)); transform: translateY(101%); }
+  .outro.top { top: max(3.25rem, calc(6.5 * var(--vh))); }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-  :root { --w: 74vw; --y: 23vh; --head: 25vh; --paper: 35vh; }
-  .outro.top { top: 2vh; } .outro h2 { font-size: 1.6rem; } .outro .gift { font-size: 1rem; }
+  :root { --w: 74vw; --y: calc(23 * var(--vh)); --head: calc(25 * var(--vh)); --paper: calc(35 * var(--vh)); }
+  .outro.top { top: calc(2 * var(--vh)); } .outro h2 { font-size: 1.6rem; } .outro .gift { font-size: 1rem; }
   .ticket { font-size: .875rem; } .match strong { font-size: 1.1rem; } .stubs strong { font-size: 1.05rem; }
   .message { display: none; }
-  .intro { top: 8vh; } .intro h1 { font-size: 2.2rem; } .intro p { margin-top: .6rem; font-size: 1rem; }
+  .intro { top: calc(8 * var(--vh)); } .intro h1 { font-size: 2.2rem; } .intro p { margin-top: .6rem; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .place, .flag, .ticket, .outro { transition-duration: .01s !important; transition-delay: 0s !important; }
@@ -159,9 +160,9 @@ body[data-phase="tickets"] .outro { opacity: 1; visibility: visible; transition:
 <main>
   <section class="intro">
     <h1 id="hello">Ton cadeau est au pied des poteaux.</h1>
-    <p id="hint" aria-live="polite">Fais glisser le paquet vers le haut pour le transformer.</p>
+    <p id="hint" aria-live="polite">Monte le son, puis appuie sur Commencer.</p>
   </section>
-  <button class="kick" id="kick">Tirer</button>
+  <button class="kick" id="kick">Commencer</button>
 
   <div class="wrap"></div>
   <div class="outro top">
@@ -206,7 +207,7 @@ const CADEAU = {
 const $ = id => document.getElementById(id);
 const body = document.body, canvas = $("scene"), ctx = canvas.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const HINT = $("hint").textContent;
+const HINT = "Fais glisser le paquet vers le haut pour le transformer.";
 const KICKOFF = Date.UTC(2027, 1, 21, 15, 10);
 
 $("title").textContent = CADEAU.titre;
@@ -263,14 +264,15 @@ let aim = null, flight = null, misses = 0, timers = [];
 function resize() {
   const dpr = Math.min(devicePixelRatio || 1, 2);
   W = innerWidth; H = innerHeight;
+  document.documentElement.style.setProperty("--vh", H / 100 + "px");
   canvas.width = W * dpr; canvas.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const tall = W < H, horizon = H * (tall ? .68 : .66);
-  const postH = tall ? H * .33 : H * .54;
+  const postH = tall ? H * .315 : H * .54;
   G = {
     x: tall ? W / 2 : W * .69, horizon, base: horizon + H * .025, postH,
     gap: Math.min(postH * .5, W * .46), bar: postH * .36,
-    ballY: H * (tall ? .8 : .83), r: Math.min(W * .15, H * .092),
+    ballY: H * (tall ? .785 : .83), r: Math.min(W * .15, H * (tall ? .078 : .092)),
   };
   flakes = Array.from({ length: calm ? 0 : Math.round(Math.min(130, W * H / 7000)) }, () => ({
     x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.6, p: Math.random() * 7,
@@ -437,6 +439,15 @@ requestAnimationFrame(frame);
 /* ─────────── Déroulé ─────────── */
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
+/* iOS n'autorise le son qu'après un appui, jamais après un glissement : d'où ce premier appui. */
+let started = false;
+function start() {
+  if (started) return;
+  started = true;
+  $("hint").textContent = HINT; $("kick").textContent = "Tirer";
+  sfx.whistle();
+}
+
 function kick(targetX) {
   if (flight || body.dataset.phase !== "kick") return;
   const inside = Math.abs(targetX - G.x) < G.gap * .4;
@@ -480,11 +491,13 @@ canvas.addEventListener("pointermove", e => {
 canvas.addEventListener("pointerup", () => {
   if (!aim) return;
   const { dx, dy } = aim; aim = null; canvas.classList.remove("aiming");
-  if (dy < -30) kick(targetFrom(dx, dy));
+  if (!started) $("hint").textContent = "Appuie d'abord sur Commencer.";
+  else if (dy < -30) kick(targetFrom(dx, dy));
   else $("hint").textContent = "Pose le doigt sur le paquet, puis glisse vers les poteaux.";
 });
 canvas.addEventListener("pointercancel", () => { aim = null; canvas.classList.remove("aiming"); });
-$("kick").addEventListener("click", () => kick(G.x));
+$("kick").addEventListener("click", () => started ? kick(G.x) : start());
+canvas.addEventListener("click", start);
 
 $("replay").addEventListener("click", () => {
   timers.forEach(clearTimeout); timers = [];
@@ -509,38 +522,59 @@ $("calendar").addEventListener("click", () => {
 /* ─────────── Sons, synthétisés : aucun fichier à héberger ─────────── */
 const sfx = (() => {
   let ac, out, muted = false;
-  const ready = () => {
-    if (!ac) { ac = new AudioContext(); out = ac.createGain(); out.gain.value = muted ? 0 : 1; out.connect(ac.destination); }
-    ac.resume(); return ac.currentTime;
+  // iOS : sans ceci, le bouton silencieux de l'iPhone coupe aussi le son de la page.
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* non pris en charge */ }
+  const unlock = () => {
+    try {
+      if (!ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        const limiter = ac.createDynamicsCompressor();
+        out = ac.createGain(); out.gain.value = muted ? 0 : 1;
+        out.connect(limiter).connect(ac.destination);
+      }
+      if (ac.state !== "running") {
+        ac.resume().catch(() => {});
+        const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, ac.sampleRate); s.connect(out); s.start();
+      }
+    } catch { /* pas de son, la surprise continue */ }
   };
+  // iOS n'autorise le son que pendant un geste, et pas toujours le même selon la version.
+  for (const type of ["touchend", "pointerup", "click", "keydown"]) document.addEventListener(type, unlock, { capture: true, passive: true });
+
   const env = (points) => {
     const g = ac.createGain(), t = ac.currentTime; g.gain.setValueAtTime(0.0001, t);
     points.forEach(([at, v]) => g.gain.linearRampToValueAtTime(v, t + at)); g.connect(out); return g;
   };
-  const safe = fn => () => { try { fn(); } catch { /* pas de son, la surprise continue */ } };
+  const noise = (seconds) => {
+    const n = Math.round(ac.sampleRate * seconds), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(); s.buffer = buf; return s;
+  };
+  const safe = fn => () => { try { unlock(); fn(ac.currentTime); } catch { /* pas de son, la surprise continue */ } };
+  const crowd = safe(t => {
+    const s = noise(5), f = ac.createBiquadFilter();
+    f.type = "bandpass"; f.Q.value = .7;
+    f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(1100, t + 1);
+    s.connect(f).connect(env([[.9, 1.1], [2.4, .8], [4.8, 0]])); s.start(t);
+  });
   $("sound").addEventListener("click", () => {
     muted = !muted; if (out) out.gain.value = muted ? 0 : 1;
     $("sound").textContent = muted ? "Activer le son" : "Couper le son";
   });
   return {
-    thump: safe(() => {
-      const t = ready(), o = ac.createOscillator();
-      o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(45, t + .16);
-      o.connect(env([[.005, .8], [.22, 0]])); o.start(t); o.stop(t + .25);
+    crowd,
+    thump: safe(t => {
+      // assez aigu pour exister sur un haut-parleur de téléphone
+      const o = ac.createOscillator();
+      o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(80, t + .16);
+      o.connect(env([[.005, 1], [.22, 0]])); o.start(t); o.stop(t + .25);
+      const s = noise(.08); s.connect(env([[.003, .5], [.07, 0]])); s.start(t);
     }),
-    whistle: safe(() => {
-      const t = ready(), o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain();
+    whistle: safe(t => {
+      const o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain();
       o.type = "triangle"; o.frequency.value = 2350; l.frequency.value = 38; lg.gain.value = 130;
-      l.connect(lg).connect(o.frequency); o.connect(env([[.02, .13], [.5, .13], [.6, 0]]));
+      l.connect(lg).connect(o.frequency); o.connect(env([[.02, .3], [.5, .3], [.6, 0]]));
       o.start(t); l.start(t); o.stop(t + .65); l.stop(t + .65);
-    }),
-    crowd: safe(() => {
-      const t = ready(), n = ac.sampleRate * 5, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-      const s = ac.createBufferSource(), f = ac.createBiquadFilter();
-      s.buffer = buf; f.type = "bandpass"; f.Q.value = .8;
-      f.frequency.setValueAtTime(450, t); f.frequency.linearRampToValueAtTime(950, t + 1);
-      s.connect(f).connect(env([[.9, .45], [2.4, .32], [4.8, 0]])); s.start(t);
     }),
   };
 })();
