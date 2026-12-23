@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Le titre et l'aperçu du lien ne dévoilent rien de la surprise. -->
+<title>Un cadeau t'attend</title>
+<meta name="description" content="À ouvrir le jour de Noël.">
+<meta property="og:title" content="Un cadeau t'attend">
+<meta property="og:description" content="À ouvrir le jour de Noël.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2743C9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #2743C9;
+  --navy: #14214F;
+  --red: #CF1F2C;
+  --snow: #F3F7FD;
+  --green: #1D5B50;
+  --thistle: #B48AE0;
+  --ease: cubic-bezier(.7, 0, .15, 1);
+  /* billet : largeur, position, hauteur de l'affiche, hauteur du papier */
+  --w: min(80vw, 760px); --y: 27vh; --head: min(26vh, 230px); --paper: min(31vh, 270px);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--blue); }
+body {
+  color: var(--snow);
+  font: 500 1.0625rem/1.45 Anybody, "Arial Narrow", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+}
+h1, h2 { font-weight: 850; font-stretch: 78%; line-height: 1.04; letter-spacing: -.015em; text-wrap: balance; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--snow); outline-offset: 4px; }
+
+/* Acte 1 : le coup de pied */
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#scene.aiming { cursor: grabbing; }
+.intro {
+  position: fixed; left: 6vw; top: 13vh; width: 38vw;
+  pointer-events: none; transition: opacity .35s;
+}
+.intro h1 { font-size: clamp(2.6rem, 6.2vw, 6.4rem); }
+.intro p { margin-top: 1.4rem; font-size: clamp(1.0625rem, 1.5vw, 1.375rem); max-width: 30ch; min-height: 3em; text-wrap: balance; }
+.kick {
+  position: fixed; left: 6vw; bottom: 7vh; padding: .8rem 1.4rem;
+  border: 0; border-radius: 4px; background: var(--navy); font-weight: 700;
+}
+.kick:focus-visible { outline-color: var(--red); }
+.sound {
+  position: fixed; right: max(1rem, 2vw); top: max(1rem, 2vh); z-index: 5;
+  min-height: 44px; padding: 0 .75rem; border: 0; background: none; font-size: .9375rem;
+  text-decoration: underline; text-underline-offset: .25em;
+}
+body:not([data-phase="kick"]) :is(.intro, .kick) { opacity: 0; visibility: hidden; }
+body[data-flying] .kick { visibility: hidden; }
+
+/* Acte 2 et 3 : deux panneaux plein écran qui se rejoignent en un seul billet */
+.wrap { position: fixed; inset: 0; background: var(--red); visibility: hidden; }
+body[data-phase="tickets"] .wrap { visibility: visible; }
+
+.place {
+  position: fixed; z-index: 2; top: 0; width: 50vw; height: 100vh; height: 100dvh;
+  overflow: hidden; visibility: hidden; color: var(--navy); background: var(--snow);
+  transition: transform .5s cubic-bezier(.2, .9, .25, 1), left 1s var(--ease), top 1s var(--ease),
+    width 1s var(--ease), height 1s var(--ease), border-radius 1s var(--ease);
+}
+.france { left: 0; transform: translateX(-101%); }
+.ecosse { left: 50vw; transform: translateX(101%); }
+body:not([data-phase="kick"]) .place { visibility: visible; }
+body[data-phase="names"] .place { transform: none; }
+body[data-phase="tickets"] .place { top: var(--y); width: calc(var(--w) / 2); height: var(--head); transform: none; }
+body[data-phase="tickets"] .france { left: calc(50vw - var(--w) / 2); border-radius: 10px 0 0 0; }
+body[data-phase="tickets"] .ecosse { left: 50vw; border-radius: 0 10px 0 0; }
+
+.team { height: 100%; padding: 7%; }
+.team svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.team text { font: 900 200px Anybody, Impact, sans-serif; font-stretch: 70%; fill: var(--snow); }
+.france .team { background: var(--blue); }
+.ecosse .team {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 34px, rgb(180 138 224 / .55) 34px 36px, transparent 36px 78px, rgb(243 247 253 / .2) 78px 80px, transparent 80px 96px),
+    repeating-linear-gradient(0deg, transparent 0 34px, rgb(180 138 224 / .55) 34px 36px, transparent 36px 78px, rgb(243 247 253 / .2) 78px 80px, transparent 80px 96px),
+    repeating-linear-gradient(90deg, rgb(29 91 80 / .75) 0 26px, transparent 26px 48px, rgb(8 14 40 / .5) 48px 70px, transparent 70px 96px),
+    repeating-linear-gradient(0deg, rgb(29 91 80 / .75) 0 26px, transparent 26px 48px, rgb(8 14 40 / .5) 48px 70px, transparent 70px 96px),
+    #1B2C68;
+}
+/* le papier sort de sous l'affiche */
+.ticket {
+  position: fixed; z-index: 1; left: calc(50vw - var(--w) / 2); top: calc(var(--y) + var(--head) - 1px);
+  width: var(--w); height: var(--paper); display: flex; flex-direction: column;
+  background: var(--snow); color: var(--navy); border-radius: 0 0 10px 10px; text-align: center; line-height: 1.3;
+  visibility: hidden; transform: translateY(-100%);
+}
+body[data-phase="tickets"] .ticket { visibility: visible; transform: none; transition: transform .7s cubic-bezier(.2, .9, .25, 1) .9s, visibility 0s .9s; }
+.match { flex: 1.15; display: grid; align-content: center; padding: 0 1rem; }
+.match strong { font-size: clamp(1.35rem, 2.6vw, 2rem); font-weight: 850; font-stretch: 85%; line-height: 1.15; }
+.nb { white-space: nowrap; }
+.stubs { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1fr; border-top: 2px dashed #A9BCEB; }
+.stubs::before, .stubs::after {
+  content: ""; position: absolute; top: -10px; width: 18px; height: 18px; border-radius: 50%; background: var(--red);
+}
+.stubs::before { left: -9px; } .stubs::after { right: -9px; }
+.stubs div { display: grid; align-content: center; padding: 0 .5rem; }
+.stubs div + div { border-left: 2px dashed #A9BCEB; }
+.stubs strong { font-size: clamp(1.25rem, 2.2vw, 1.7rem); font-weight: 850; font-stretch: 85%; line-height: 1.15; }
+
+.outro { position: fixed; z-index: 3; left: 0; right: 0; text-align: center; opacity: 0; visibility: hidden; }
+body[data-phase="tickets"] .outro { opacity: 1; visibility: visible; transition: opacity .6s 1s; }
+.outro.top { top: 4vh; padding: 0 1rem; }
+.outro h2 { font-size: clamp(2.5rem, 4.6vw, 4.4rem); outline: 0; }
+.outro .gift { font-size: clamp(1.15rem, 2.2vw, 1.9rem); font-weight: 750; font-stretch: 88%; line-height: 1.3; }
+.outro .aside { font-size: clamp(.9375rem, 1.3vw, 1.125rem); text-wrap: balance; }
+.outro.bottom { bottom: max(3vh, env(safe-area-inset-bottom)); }
+.message { margin-bottom: .5rem; }
+.actions { display: flex; justify-content: center; align-items: center; gap: .75rem 1.5rem; flex-wrap: wrap; }
+.actions button { min-height: 44px; border: 0; background: none; text-decoration: underline; text-underline-offset: .25em; }
+.actions .main { padding: 0 1.25rem; border-radius: 4px; background: var(--snow); color: var(--navy); font-weight: 750; text-decoration: none; }
+
+@media (max-aspect-ratio: 1/1) {
+  .intro { left: 1.5rem; right: 1.5rem; top: max(4rem, 8vh); width: auto; }
+  .intro h1 { font-size: clamp(2.5rem, 11.5vw, 5.5rem); }
+  .intro p { margin-top: .9rem; }
+  .kick { left: 50%; translate: -50% 0; bottom: 2.5vh; }
+  :root { --w: min(90vw, 500px); --y: max(25vh, 186px); --head: min(20vh, 210px); --paper: max(30vh, 200px); }
+  .place { width: 100vw; height: 50vh; height: 50dvh; }
+  .france, .ecosse { left: 0; }
+  .france { transform: translateY(-101%); }
+  .ecosse { top: 50vh; top: 50dvh; transform: translateY(101%); }
+  .team { padding: 6%; }
+  .outro.top { top: max(3.25rem, 6.5vh); }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  :root { --w: 74vw; --y: 24vh; --head: 21vh; --paper: 38vh; }
+  .outro.top { top: 2vh; } .outro h2 { font-size: 1.6rem; } .outro .gift { font-size: 1rem; } .outro .aside { font-size: .8125rem; }
+  .ticket { font-size: .875rem; } .match strong { font-size: 1.1rem; } .stubs strong { font-size: 1.05rem; }
+  .team { padding: 4%; }
+  .message { display: none; }
+  .intro { top: 8vh; } .intro h1 { font-size: 2.2rem; } .intro p { margin-top: .6rem; font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .place, .ticket, .outro { transition-duration: .01s !important; transition-delay: 0s !important; }
+}
+</style>
+</head>
+<body data-phase="kick">
+
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<main>
+  <section class="intro">
+    <h1 id="hello">Ton cadeau est au pied des poteaux.</h1>
+    <p id="hint" aria-live="polite">Fais glisser le paquet vers le haut pour le transformer.</p>
+  </section>
+  <button class="kick" id="kick">Tirer</button>
+
+  <div class="wrap"></div>
+  <div class="outro top">
+    <h2 id="title" tabindex="-1"></h2>
+    <p class="gift">Deux places pour le Stade de France</p>
+    <p class="aside" id="aside"></p>
+  </div>
+
+  <div class="place france"><div class="team"><svg preserveAspectRatio="none" role="img" aria-label="France"><text>FRANCE</text></svg></div></div>
+  <div class="place ecosse"><div class="team"><svg preserveAspectRatio="none" role="img" aria-label="Écosse"><text>ÉCOSSE</text></svg></div></div>
+  <div class="ticket">
+    <div class="match">
+      <strong>Dimanche 21 février 2027 <span class="nb">à 16 h 10</span></strong>
+      <span>Stade de France, Saint-Denis</span>
+      <span>Tournoi des 6 Nations</span>
+    </div>
+    <div class="stubs">
+      <div><span>Place 1</span><strong id="seat1"></strong></div>
+      <div><span>Place 2</span><strong id="seat2"></strong></div>
+    </div>
+  </div>
+
+  <div class="outro bottom">
+    <p class="message" id="message"></p>
+    <div class="actions">
+      <button class="main" id="calendar">Ajouter au calendrier</button>
+      <button id="replay">Rejouer</button>
+    </div>
+  </div>
+</main>
+<button class="sound" id="sound">Couper le son</button>
+
+<script>
+/* ─────────── À PERSONNALISER ───────────
+   Laisse vide ("") ce que tu ne veux pas afficher.
+   Si le dépôt GitHub est public, ces textes le seront aussi. */
+const CADEAU = {
+  titre: "Joyeux Noël Papa",
+  clinDoeil: "(Mais une place est dédiée à ton fils chéri)",
+  place1: "Papa",
+  place2: "Ton fils chéri",
+};
+
+const $ = id => document.getElementById(id);
+const body = document.body, canvas = $("scene"), ctx = canvas.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const HINT = $("hint").textContent;
+const KICKOFF = Date.UTC(2027, 1, 21, 15, 10);
+
+$("title").textContent = CADEAU.titre;
+$("aside").textContent = CADEAU.clinDoeil;
+$("seat1").textContent = CADEAU.place1;
+$("seat2").textContent = CADEAU.place2;
+{
+  const days = Math.ceil((KICKOFF - Date.now()) / 864e5);
+  $("message").textContent = days > 1 ? `Coup d'envoi dans ${days} jours.` : "";
+}
+
+/* Les noms remplissent toujours leur panneau, quelle que soit sa forme */
+function fitNames() {
+  ctx.save();
+  ctx.font = "900 200px Anybody, Impact, sans-serif";
+  const top = ctx.measureText("É").actualBoundingBoxAscent;
+  ctx.restore();
+  document.querySelectorAll(".team svg").forEach(svg => {
+    const w = svg.querySelector("text").getComputedTextLength();
+    svg.setAttribute("viewBox", `0 ${-top} ${w} ${top + 3}`);
+  });
+}
+fitNames();
+document.fonts.load("900 200px Anybody", "ÉFRANCE").then(fitNames, () => {});
+document.fonts.ready.then(fitNames);
+
+/* ─────────── Scène ─────────── */
+let W, H, G;                       // G : géométrie du terrain
+let flakes = [], paper = [];
+let aim = null, flight = null, misses = 0, timers = [];
+
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const tall = W < H, horizon = H * (tall ? .68 : .66);
+  const postH = tall ? H * .33 : H * .54;
+  G = {
+    x: tall ? W / 2 : W * .69, horizon, base: horizon + H * .025, postH,
+    gap: Math.min(postH * .5, W * .46), bar: postH * .36,
+    ballY: H * (tall ? .8 : .83), r: Math.min(W * .15, H * .092),
+  };
+  flakes = Array.from({ length: calm ? 0 : Math.round(Math.min(130, W * H / 7000)) }, () => ({
+    x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.6, p: Math.random() * 7,
+  }));
+}
+addEventListener("resize", resize);
+resize();
+
+const hill = (y, amp, color, f) => {
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W + 12; x += 12) ctx.lineTo(x, y + Math.sin(x / W * f + 1) * amp);
+  ctx.lineTo(W, H); ctx.fill();
+};
+function fir(x, y, h, color) {
+  ctx.fillStyle = color;
+  for (let i = 0; i < 3; i++) {
+    const top = y - h + i * h * .24, bottom = top + h * .46, w = h * (.15 + i * .075);
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + w, bottom); ctx.lineTo(x - w, bottom); ctx.fill();
+  }
+}
+function backdrop() {
+  ctx.fillStyle = "#2743C9"; ctx.fillRect(0, 0, W, H);
+  hill(G.horizon - H * .05, H * .02, "#5C78E4", 5);
+  const step = Math.max(26, W / 34);
+  for (let i = 0; i * step < W + step; i++) {
+    const n = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1;
+    fir(i * step + n * 14, G.horizon + 6, H * (.07 + n * .085), n > .5 ? "#14214F" : "#1C2F7D");
+  }
+  hill(G.horizon, H * .006, "#F3F7FD", 8);
+  // lignes du terrain à moitié effacées par la neige
+  ctx.strokeStyle = "#C5D3F1"; ctx.lineWidth = 3; ctx.beginPath();
+  ctx.moveTo(0, G.base + 2); ctx.lineTo(W, G.base + 2); ctx.stroke();
+  ctx.lineWidth = 5; ctx.setLineDash([W * .05, W * .03]); ctx.beginPath();
+  const y22 = G.base + (H - G.base) * .33; ctx.moveTo(0, y22); ctx.lineTo(W, y22); ctx.stroke();
+  ctx.setLineDash([]);
+}
+function posts(time) {
+  const { x, base, postH, gap, bar } = G, w = Math.max(5, postH * .022);
+  const l = x - gap / 2, r = x + gap / 2;
+  ctx.fillStyle = "#F3F7FD";
+  ctx.fillRect(l - w / 2, base - postH, w, postH);
+  ctx.fillRect(r - w / 2, base - postH, w, postH);
+  ctx.fillRect(l, base - bar, gap, w);
+  ctx.fillStyle = "#CF1F2C";
+  const pad = w * 3.2, ph = bar * .62;
+  for (const px of [l, r]) { ctx.beginPath(); ctx.roundRect(px - pad / 2, base - ph, pad, ph, 3); ctx.fill(); }
+  // guirlande sous la barre
+  const at = t => [l + gap * t, base - bar + w + Math.sin((t * 2 % 1) * Math.PI) * bar * .2];
+  ctx.strokeStyle = "#14214F"; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let t = 0; t <= 1.001; t += .02) ctx.lineTo(...at(Math.min(t, .9999)));
+  ctx.stroke();
+  for (let i = 1; i < 12; i++) {
+    const [bx, by] = at(i / 12);
+    const on = calm || Math.sin(time / 500 + i * 2.1) > -.4;
+    ctx.fillStyle = on ? "#FFD35C" : "#9C8A5C";
+    ctx.beginPath(); ctx.arc(bx, by + w * .5, w * .55, 0, 7); ctx.fill();
+  }
+}
+function gift(x, y, r, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  const a = r * .74, b = r * 1.12;
+  ctx.beginPath();
+  ctx.moveTo(0, -b); ctx.bezierCurveTo(a * 1.32, -b * .62, a * 1.32, b * .62, 0, b);
+  ctx.bezierCurveTo(-a * 1.32, b * .62, -a * 1.32, -b * .62, 0, -b);
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = "#CF1F2C"; ctx.fillRect(-r * 1.3, -r * 1.3, r * 2.6, r * 2.6);
+  // petits sapins imprimés sur le papier
+  for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++)
+    fir((i + (j & 1) * .5) * r * .4, j * r * .36 + r * .1, r * .2, "#F7A6A3");
+  ctx.fillStyle = "rgb(90 0 20 / .22)";
+  ctx.beginPath(); ctx.ellipse(-a * .62, 0, a * 1.35, b * 1.25, 0, 0, 7); ctx.rect(r * 2, -r * 2, -r * 4, r * 4); ctx.fill("evenodd");
+  ctx.fillStyle = "#FFD35C";
+  ctx.fillRect(-r * .085, -b, r * .17, b * 2);
+  ctx.fillRect(-r * 1.2, -r * .085, r * 2.4, r * .17);
+  ctx.restore();
+  // nœud
+  ctx.fillStyle = "#FFD35C"; ctx.strokeStyle = "#B9791A"; ctx.lineWidth = Math.max(1, r * .025);
+  for (const s of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(s * r * .2, -r * .5, s * r * .72, -r * .42, s * r * .56, -r * .08);
+    ctx.bezierCurveTo(s * r * .46, r * .12, s * r * .2, r * .08, 0, 0); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(s * r * .38, r * .4); ctx.lineTo(s * r * .2, r * .44); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(0, 0, r * .11, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function tee() {
+  ctx.fillStyle = "#C5D3F1";
+  ctx.beginPath(); ctx.ellipse(G.x, G.ballY + G.r * 1.12, G.r * 1.05, G.r * .2, 0, 0, 7); ctx.fill();
+}
+function mound() {
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.ellipse(G.x, G.ballY + G.r * 1.13, G.r * .5, G.r * .15, 0, 0, 7); ctx.fill();
+}
+
+/* Trajectoire : le ballon s'éloigne, donc il rapetisse */
+const goalY = () => G.base - G.bar - (G.postH - G.bar) * .42;
+function pathAt(t, targetX) {
+  const e = 1 - (1 - t) ** 1.7, cy = Math.min(goalY() - H * .22, H * .1), u = 1 - e;
+  return {
+    x: G.x + (targetX - G.x) * e,
+    y: u * u * G.ballY + 2 * u * e * cy + e * e * goalY(),
+    r: G.r * (1 - .76 * e),
+  };
+}
+function targetFrom(dx, dy) {
+  const reach = G.ballY - goalY();
+  return G.x + Math.max(-1.1, Math.min(1.1, dx / Math.max(20, -dy))) * reach;
+}
+
+let last = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(40, now - last); last = now;
+  if (body.dataset.phase === "tickets") return;
+  backdrop();
+
+  let ball = null;
+  if (flight) {
+    flight.t += dt / flight.duration;
+    const t = Math.min(flight.t, 1);
+    if (!flight.burst) ball = { ...pathAt(t, flight.x), rot: calm ? 0 : -t * Math.PI * 5 };
+    if (flight.t >= 1 && !flight.landed) { flight.landed = true; land(); }
+  }
+  const behind = ball && flight.t > .9;
+  if (behind) gift(ball.x, ball.y, ball.r, ball.rot);
+  posts(now);
+
+  tee();
+  if (!flight) {
+    const beat = now % 3600;       // le paquet gigote pour attirer le doigt
+    const wiggle = calm || aim || beat > 600 ? 0 : Math.sin(beat / 600 * Math.PI * 4) * .09;
+    let lean = 0;
+    if (aim && aim.dy < -8) {
+      const tx = targetFrom(aim.dx, aim.dy);
+      lean = Math.atan2(tx - G.x, G.ballY - goalY()) * .5;
+      ctx.fillStyle = "#FFD35C";
+      for (let i = 2; i < 13; i++) {
+        const p = pathAt(i / 14, tx);
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(2, p.r * .09), 0, 7); ctx.fill();
+      }
+    }
+    gift(G.x, G.ballY, G.r, wiggle + lean);
+  }
+  mound();
+  if (ball && !behind) gift(ball.x, ball.y, ball.r, ball.rot);
+
+  ctx.fillStyle = "#FFFFFF";
+  for (const f of flakes) {
+    f.y += f.r * dt * .022; f.x += Math.sin(now / 1400 + f.p) * .25;
+    if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill();
+  }
+  for (const p of paper) {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .0011 * dt; p.a += p.va * dt; p.s += p.vs * dt;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(1, Math.cos(p.a * 1.7));
+    ctx.fillStyle = p.c; ctx.beginPath();
+    ctx.moveTo(-p.s, -p.s * .5); ctx.lineTo(p.s * .7, -p.s * .8); ctx.lineTo(p.s, p.s * .5); ctx.lineTo(-p.s * .4, p.s * .8);
+    ctx.fill(); ctx.restore();
+  }
+}
+requestAnimationFrame(frame);
+
+/* ─────────── Déroulé ─────────── */
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+function kick(targetX) {
+  if (flight || body.dataset.phase !== "kick") return;
+  const inside = Math.abs(targetX - G.x) < G.gap * .4;
+  // Après un raté, le vent aide toujours : personne ne reste sans cadeau.
+  if (!inside && misses > 0) targetX = G.x + Math.sign(targetX - G.x) * G.gap * .3;
+  flight = { t: 0, x: targetX, ok: inside || misses > 0, duration: calm ? 500 : 1350 };
+  body.dataset.flying = "";
+  sfx.thump();
+}
+function land() {
+  if (!flight.ok) {
+    misses++;
+    $("hint").textContent = "À côté ! Retente, le vent tourne en ta faveur.";
+    later(() => { flight = null; delete body.dataset.flying; }, 700);
+    return;
+  }
+  flight.burst = true;
+  if (!calm) {
+    const p = pathAt(1, flight.x);
+    paper = Array.from({ length: 90 }, (_, i) => {
+      const a = Math.random() * 7, v = .15 + Math.random() * .75;
+      return { x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .25, a, va: (Math.random() - .5) * .012,
+        s: 3 + Math.random() * 6, vs: Math.random() * .022, c: ["#CF1F2C", "#CF1F2C", "#FFD35C", "#F7A6A3"][i % 4] };
+    });
+  }
+  sfx.whistle(); sfx.crowd();
+  later(() => body.dataset.phase = "names", calm ? 200 : 900);
+  later(() => { body.dataset.phase = "tickets"; $("title").focus({ preventScroll: true }); }, calm ? 1400 : 3100);
+}
+
+/* Glisser depuis n'importe où dans la moitié basse */
+canvas.addEventListener("pointerdown", e => {
+  if (flight || e.clientY < G.horizon) return;
+  canvas.setPointerCapture(e.pointerId);
+  aim = { x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
+  canvas.classList.add("aiming");
+});
+canvas.addEventListener("pointermove", e => {
+  if (aim) { aim.dx = e.clientX - aim.x0; aim.dy = e.clientY - aim.y0; }
+});
+canvas.addEventListener("pointerup", () => {
+  if (!aim) return;
+  const { dx, dy } = aim; aim = null; canvas.classList.remove("aiming");
+  if (dy < -30) kick(targetFrom(dx, dy));
+  else $("hint").textContent = "Pose le doigt sur le paquet, puis glisse vers les poteaux.";
+});
+canvas.addEventListener("pointercancel", () => { aim = null; canvas.classList.remove("aiming"); });
+$("kick").addEventListener("click", () => kick(G.x));
+
+$("replay").addEventListener("click", () => {
+  timers.forEach(clearTimeout); timers = [];
+  flight = null; paper = []; misses = 0;
+  $("hint").textContent = HINT;
+  delete body.dataset.flying; body.dataset.phase = "kick";
+  $("kick").focus({ focusVisible: false });
+});
+
+$("calendar").addEventListener("click", () => {
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cadeau//FR", "BEGIN:VEVENT",
+    "UID:france-ecosse-20270221@cadeau", "DTSTAMP:20261225T080000Z",
+    "DTSTART:20270221T151000Z", "DTEND:20270221T170000Z",
+    "SUMMARY:France - Écosse\\, Tournoi des 6 Nations",
+    "LOCATION:Stade de France\\, Saint-Denis", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  a.download = "france-ecosse.ics"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+
+/* ─────────── Sons, synthétisés : aucun fichier à héberger ─────────── */
+const sfx = (() => {
+  let ac, out, muted = false;
+  const ready = () => {
+    if (!ac) { ac = new AudioContext(); out = ac.createGain(); out.gain.value = muted ? 0 : 1; out.connect(ac.destination); }
+    ac.resume(); return ac.currentTime;
+  };
+  const env = (points) => {
+    const g = ac.createGain(), t = ac.currentTime; g.gain.setValueAtTime(0.0001, t);
+    points.forEach(([at, v]) => g.gain.linearRampToValueAtTime(v, t + at)); g.connect(out); return g;
+  };
+  const safe = fn => () => { try { fn(); } catch { /* pas de son, la surprise continue */ } };
+  $("sound").addEventListener("click", () => {
+    muted = !muted; if (out) out.gain.value = muted ? 0 : 1;
+    $("sound").textContent = muted ? "Activer le son" : "Couper le son";
+  });
+  return {
+    thump: safe(() => {
+      const t = ready(), o = ac.createOscillator();
+      o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(45, t + .16);
+      o.connect(env([[.005, .8], [.22, 0]])); o.start(t); o.stop(t + .25);
+    }),
+    whistle: safe(() => {
+      const t = ready(), o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain();
+      o.type = "triangle"; o.frequency.value = 2350; l.frequency.value = 38; lg.gain.value = 130;
+      l.connect(lg).connect(o.frequency); o.connect(env([[.02, .13], [.5, .13], [.6, 0]]));
+      o.start(t); l.start(t); o.stop(t + .65); l.stop(t + .65);
+    }),
+    crowd: safe(() => {
+      const t = ready(), n = ac.sampleRate * 5, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter();
+      s.buffer = buf; f.type = "bandpass"; f.Q.value = .8;
+      f.frequency.setValueAtTime(450, t); f.frequency.linearRampToValueAtTime(950, t + 1);
+      s.connect(f).connect(env([[.9, .45], [2.4, .32], [4.8, 0]])); s.start(t);
+    }),
+  };
+})();
+</script>
+</body>
+</html>
