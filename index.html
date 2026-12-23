@@ -63,8 +63,6 @@ body[data-phase="names"] .sound { visibility: hidden; }
 body[data-flying] .kick { visibility: hidden; }
 
 /* Acte 2 et 3 : deux panneaux plein écran qui se rejoignent en un seul billet */
-.wrap { position: fixed; inset: 0; background: var(--red); visibility: hidden; }
-body[data-phase="tickets"] .wrap { visibility: visible; }
 
 .place {
   position: fixed; z-index: 2; top: 0; width: 50vw; height: calc(100 * var(--vh));
@@ -166,10 +164,9 @@ body[data-phase="tickets"] .outro { opacity: 1; visibility: visible; transition:
   </section>
   <button class="kick" id="kick">Commencer</button>
 
-  <div class="wrap"></div>
   <div class="outro top">
     <h2 id="title" tabindex="-1"></h2>
-    <p class="gift">Deux places pour le Tournoi des 6 Nations</p>
+    <p class="gift" id="subtitle">Deux places pour le Tournoi des 6 Nations</p>
   </div>
 
   <div class="place france"><div class="outline"><div class="flag"></div></div><div class="team"><svg preserveAspectRatio="xMidYMid meet" role="img" aria-label="France"><text>FRANCE</text></svg></div></div>
@@ -260,7 +257,7 @@ document.fonts.ready.then(fitNames);
 
 /* ─────────── Scène ─────────── */
 let W, H, G;                       // G : géométrie du terrain
-let flakes = [], paper = [];
+let flakes = [], crystals = [], paper = [];
 let aim = null, flight = null, misses = 0, timers = [];
 
 function resize() {
@@ -279,6 +276,47 @@ function resize() {
   flakes = Array.from({ length: calm ? 0 : Math.round(Math.min(130, W * H / 7000)) }, () => ({
     x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.6, p: Math.random() * 7,
   }));
+  crystals = Array.from({ length: Math.round(Math.min(46, 14 + W * H / 26000)) }, (_, i) => {
+    const near = Math.random();     // les plus proches sont plus grands, plus rapides et plus nets
+    return { x: Math.random() * W, y: Math.random() * H, r: 7 + near * near * 17, v: calm ? 0 : .018 + near * .035,
+      o: .45 + near * .5, a: Math.random() * 7, spin: calm ? 0 : (Math.random() - .5) * .0012, p: Math.random() * 7, m: i % 3 };
+  });
+}
+/* Trois modèles de flocons à six branches, dessinés une fois puis réutilisés */
+const models = [[[.45, .3], [.7, .22]], [[.35, .2], [.6, .34], [.82, .16]], [[.62, .36]]].map((twigs, i) => {
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = c.height = 128; g.translate(64, 64); g.scale(58, 58);
+  g.strokeStyle = "#fff"; g.lineWidth = .085; g.lineCap = g.lineJoin = "round"; g.beginPath();
+  for (let a = 0; a < 6; a++) {
+    g.moveTo(0, 0); g.lineTo(0, -.94);
+    for (const [at, len] of twigs) for (const side of [-1, 1]) {
+      g.moveTo(0, -at); g.lineTo(side * len * .87, -at - len * .5);
+    }
+    if (i === 2) { g.moveTo(0, -.3); g.lineTo(.26, -.15); }
+    g.rotate(Math.PI / 3);
+  }
+  g.stroke(); return c;
+});
+/* La neige s'estompe derrière les textes pour ne pas les brouiller */
+let zones = [], zonesAt = -1e9;
+function findZones(now) {
+  if (now - zonesAt < 400) return;
+  zonesAt = now;
+  const ids = body.dataset.phase === "tickets" ? ["title", "subtitle", "message", "replay", "sound"] : ["hello", "hint", "sound"];
+  zones = ids.map(id => { const g = document.createRange(); g.selectNodeContents($(id)); return g.getBoundingClientRect(); });
+}
+function veil(f, dt) {
+  const m = f.r + 3, near = zones.some(z => f.x > z.left - m && f.x < z.right + m && f.y > z.top - m && f.y < z.bottom + m);
+  f.k = (f.k ?? (near ? 0 : 1)) + ((near ? 0 : 1) - (f.k ?? 1)) * Math.min(1, dt / 180);
+  return .1 + .9 * f.k;
+}
+function drawCrystals(now, dt, strength) {
+  for (const f of crystals) {
+    f.y += f.v * dt; f.x += Math.sin(now / 1900 + f.p) * .3; f.a += f.spin * dt;
+    if (f.y > H + f.r) { f.y = -f.r; f.x = Math.random() * W; }
+    ctx.save(); ctx.globalAlpha = f.o * strength * veil(f, dt); ctx.translate(f.x, f.y); ctx.rotate(f.a);
+    ctx.drawImage(models[f.m], -f.r, -f.r, f.r * 2, f.r * 2); ctx.restore();
+  }
 }
 addEventListener("resize", resize);
 resize();
@@ -389,8 +427,14 @@ let last = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(40, now - last); last = now;
-  if (body.dataset.phase === "tickets") return;
+  findZones(now);
+  if (body.dataset.phase === "tickets") {   // fond rouge du billet
+    ctx.fillStyle = "#CF1F2C"; ctx.fillRect(0, 0, W, H);
+    drawCrystals(now, dt, .75);
+    return;
+  }
   backdrop();
+  drawCrystals(now, dt, 1);
 
   let ball = null;
   if (flight) {
@@ -426,8 +470,10 @@ function frame(now) {
   for (const f of flakes) {
     f.y += f.r * dt * .022; f.x += Math.sin(now / 1400 + f.p) * .25;
     if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+    ctx.globalAlpha = veil(f, dt);
     ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill();
   }
+  ctx.globalAlpha = 1;
   for (const p of paper) {
     p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .0011 * dt; p.a += p.va * dt; p.s += p.vs * dt;
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(1, Math.cos(p.a * 1.7));
