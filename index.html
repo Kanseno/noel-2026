@@ -24,7 +24,7 @@
   --thistle: #B48AE0;
   --ease: cubic-bezier(.7, 0, .15, 1);
   /* billet : largeur, position, hauteur de l'affiche, hauteur du papier */
-  --w: min(80vw, 760px); --y: 27vh; --head: min(26vh, 230px); --paper: min(31vh, 270px);
+  --w: min(80vw, 760px); --y: 27vh; --head: min(29vh, 250px); --paper: min(29vh, 260px);
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: var(--blue); }
@@ -58,6 +58,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   text-decoration: underline; text-underline-offset: .25em;
 }
 body:not([data-phase="kick"]) :is(.intro, .kick) { opacity: 0; visibility: hidden; }
+body[data-phase="names"] .sound { visibility: hidden; }
 body[data-flying] .kick { visibility: hidden; }
 
 /* Acte 2 et 3 : deux panneaux plein écran qui se rejoignent en un seul billet */
@@ -78,18 +79,24 @@ body[data-phase="tickets"] .place { top: var(--y); width: calc(var(--w) / 2); he
 body[data-phase="tickets"] .france { left: calc(50vw - var(--w) / 2); border-radius: 10px 0 0 0; }
 body[data-phase="tickets"] .ecosse { left: 50vw; border-radius: 0 10px 0 0; }
 
-.team { height: 100%; padding: 7%; }
-.team svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.team text { font: 900 200px Anybody, Impact, sans-serif; font-stretch: 70%; fill: var(--snow); }
-.france .team { background: var(--blue); }
-.ecosse .team {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 34px, rgb(180 138 224 / .55) 34px 36px, transparent 36px 78px, rgb(243 247 253 / .2) 78px 80px, transparent 80px 96px),
-    repeating-linear-gradient(0deg, transparent 0 34px, rgb(180 138 224 / .55) 34px 36px, transparent 36px 78px, rgb(243 247 253 / .2) 78px 80px, transparent 80px 96px),
-    repeating-linear-gradient(90deg, rgb(29 91 80 / .75) 0 26px, transparent 26px 48px, rgb(8 14 40 / .5) 48px 70px, transparent 70px 96px),
-    repeating-linear-gradient(0deg, rgb(29 91 80 / .75) 0 26px, transparent 26px 48px, rgb(8 14 40 / .5) 48px 70px, transparent 70px 96px),
-    #1B2C68;
+/* le drapeau remplit le panneau, puis se découpe en écusson (points calculés en JS) */
+.flag {
+  position: absolute; left: 0; top: 0; width: 100%; height: 72%; clip-path: var(--full);
+  transition: left 1s var(--ease), top 1s var(--ease), width 1s var(--ease), height 1s var(--ease), clip-path 1s var(--ease);
 }
+.outline { position: absolute; inset: 0; }
+body[data-phase="tickets"] .outline { filter: drop-shadow(0 0 1.5px rgb(20 33 79 / .6)); }
+.france .flag { background: linear-gradient(90deg, #22339C 33.33%, #fff 33.33% 66.67%, var(--red) 66.67%); }
+.ecosse .flag { background: #22339C; }
+.flag svg { display: block; width: 100%; height: 100%; }
+body[data-phase="tickets"] .flag {
+  --fw: calc(var(--head) * .47); top: 9%; height: 61%; width: var(--fw); left: calc(50% - var(--fw) / 2); clip-path: var(--shield);
+}
+.team { position: absolute; inset: 72% 0 0; padding: 3% 7%; }
+.team svg { display: block; width: 100%; height: 100%; }
+.team text { font: 900 200px Anybody, Impact, sans-serif; font-stretch: 85%; fill: var(--navy); }
+body[data-phase="tickets"] .team { padding: 1% 7%; }
+
 /* le papier sort de sous l'affiche */
 .ticket {
   position: fixed; z-index: 1; left: calc(50vw - var(--w) / 2); top: calc(var(--y) + var(--head) - 1px);
@@ -127,24 +134,22 @@ body[data-phase="tickets"] .outro { opacity: 1; visibility: visible; transition:
   .intro h1 { font-size: clamp(2.5rem, 11.5vw, 5.5rem); }
   .intro p { margin-top: .9rem; }
   .kick { left: 50%; translate: -50% 0; bottom: 2.5vh; }
-  :root { --w: min(90vw, 500px); --y: max(25vh, 186px); --head: min(20vh, 210px); --paper: max(30vh, 200px); }
+  :root { --w: min(90vw, 500px); --y: max(23vh, 176px); --head: min(23vh, 230px); --paper: max(30vh, 200px); }
   .place { width: 100vw; height: 50vh; height: 50dvh; }
   .france, .ecosse { left: 0; }
   .france { transform: translateY(-101%); }
   .ecosse { top: 50vh; top: 50dvh; transform: translateY(101%); }
-  .team { padding: 6%; }
   .outro.top { top: max(3.25rem, 6.5vh); }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-  :root { --w: 74vw; --y: 24vh; --head: 21vh; --paper: 38vh; }
+  :root { --w: 74vw; --y: 23vh; --head: 25vh; --paper: 35vh; }
   .outro.top { top: 2vh; } .outro h2 { font-size: 1.6rem; } .outro .gift { font-size: 1rem; } .outro .aside { font-size: .8125rem; }
   .ticket { font-size: .875rem; } .match strong { font-size: 1.1rem; } .stubs strong { font-size: 1.05rem; }
-  .team { padding: 4%; }
   .message { display: none; }
   .intro { top: 8vh; } .intro h1 { font-size: 2.2rem; } .intro p { margin-top: .6rem; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .place, .ticket, .outro { transition-duration: .01s !important; transition-delay: 0s !important; }
+  .place, .flag, .ticket, .outro { transition-duration: .01s !important; transition-delay: 0s !important; }
 }
 </style>
 </head>
@@ -166,13 +171,13 @@ body[data-phase="tickets"] .outro { opacity: 1; visibility: visible; transition:
     <p class="aside" id="aside"></p>
   </div>
 
-  <div class="place france"><div class="team"><svg preserveAspectRatio="none" role="img" aria-label="France"><text>FRANCE</text></svg></div></div>
-  <div class="place ecosse"><div class="team"><svg preserveAspectRatio="none" role="img" aria-label="Écosse"><text>ÉCOSSE</text></svg></div></div>
+  <div class="place france"><div class="outline"><div class="flag"></div></div><div class="team"><svg preserveAspectRatio="xMidYMid meet" role="img" aria-label="France"><text>FRANCE</text></svg></div></div>
+  <div class="place ecosse"><div class="outline"><div class="flag"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100" stroke="#fff" stroke-width="19"/></svg></div></div><div class="team"><svg preserveAspectRatio="xMidYMid meet" role="img" aria-label="Écosse"><text>ÉCOSSE</text></svg></div></div>
   <div class="ticket">
     <div class="match">
       <strong>Dimanche 21 février 2027 <span class="nb">à 16 h 10</span></strong>
       <span>Stade de France, Saint-Denis</span>
-      <span>Tournoi des 6 Nations</span>
+      <span>Tournoi des Six Nations 2027</span>
     </div>
     <div class="stubs">
       <div><span>Place 1</span><strong id="seat1"></strong></div>
@@ -216,7 +221,30 @@ $("seat2").textContent = CADEAU.place2;
   $("message").textContent = days > 1 ? `Coup d'envoi dans ${days} jours.` : "";
 }
 
-/* Les noms remplissent toujours leur panneau, quelle que soit sa forme */
+/* Deux polygones de même nombre de points : plein cadre et écusson */
+{
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "M0 29C22 24 45 14 66 0C71 24 72 50 62 68C55 80 45 88 35 88C15 86 0 66 0 29Z");
+  const n = 72, len = path.getTotalLength(), shield = [], full = [];
+  for (let i = 0; i < n; i++) {
+    const p = path.getPointAtLength(len * i / n);
+    shield.push([p.x / 69.5 * 100, p.y / 88 * 100]);
+  }
+  for (const [x, y] of shield) {
+    const dx = x - 50, dy = y - 50, k = 50 / Math.max(Math.abs(dx), Math.abs(dy));
+    full.push([50 + dx * k, 50 + dy * k]);
+  }
+  for (const [cx, cy] of [[0, 0], [100, 0], [100, 100], [0, 100]]) {
+    let best = full[0], d = 1e9;
+    for (const q of full) { const e = Math.hypot(q[0] - cx, q[1] - cy); if (e < d) { d = e; best = q; } }
+    best[0] = cx; best[1] = cy;
+  }
+  const poly = a => `polygon(${a.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})`;
+  document.documentElement.style.setProperty("--full", poly(full));
+  document.documentElement.style.setProperty("--shield", poly(shield));
+}
+
+/* Cadre commun aux deux noms, accent compris, pour qu'ils restent alignés */
 function fitNames() {
   ctx.save();
   ctx.font = "900 200px Anybody, Impact, sans-serif";
