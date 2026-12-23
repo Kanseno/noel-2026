@@ -122,7 +122,6 @@ body[data-phase="tickets"] .outro { opacity: 1; visibility: visible; transition:
 .outro.top { top: 4vh; padding: 0 1rem; }
 .outro h2 { font-size: clamp(2.5rem, 4.6vw, 4.4rem); outline: 0; }
 .outro .gift { font-size: clamp(1.15rem, 2.2vw, 1.9rem); font-weight: 750; font-stretch: 88%; line-height: 1.3; }
-.outro .aside { font-size: clamp(.9375rem, 1.3vw, 1.125rem); text-wrap: balance; }
 .outro.bottom { bottom: max(3vh, env(safe-area-inset-bottom)); }
 .message { margin-bottom: .5rem; }
 .actions { display: flex; justify-content: center; align-items: center; gap: .75rem 1.5rem; flex-wrap: wrap; }
@@ -143,7 +142,7 @@ body[data-phase="tickets"] .outro { opacity: 1; visibility: visible; transition:
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   :root { --w: 74vw; --y: 23vh; --head: 25vh; --paper: 35vh; }
-  .outro.top { top: 2vh; } .outro h2 { font-size: 1.6rem; } .outro .gift { font-size: 1rem; } .outro .aside { font-size: .8125rem; }
+  .outro.top { top: 2vh; } .outro h2 { font-size: 1.6rem; } .outro .gift { font-size: 1rem; }
   .ticket { font-size: .875rem; } .match strong { font-size: 1.1rem; } .stubs strong { font-size: 1.05rem; }
   .message { display: none; }
   .intro { top: 8vh; } .intro h1 { font-size: 2.2rem; } .intro p { margin-top: .6rem; font-size: 1rem; }
@@ -168,7 +167,6 @@ body[data-phase="tickets"] .outro { opacity: 1; visibility: visible; transition:
   <div class="outro top">
     <h2 id="title" tabindex="-1"></h2>
     <p class="gift">Deux places pour le Stade de France</p>
-    <p class="aside" id="aside"></p>
   </div>
 
   <div class="place france"><div class="outline"><div class="flag"></div></div><div class="team"><svg preserveAspectRatio="xMidYMid meet" role="img" aria-label="France"><text>FRANCE</text></svg></div></div>
@@ -201,7 +199,6 @@ body[data-phase="tickets"] .outro { opacity: 1; visibility: visible; transition:
    Si le dépôt GitHub est public, ces textes le seront aussi. */
 const CADEAU = {
   titre: "Joyeux Noël Papa",
-  clinDoeil: "(Mais une place est dédiée à ton fils chéri)",
   place1: "Papa",
   place2: "Ton fils chéri",
 };
@@ -213,7 +210,6 @@ const HINT = $("hint").textContent;
 const KICKOFF = Date.UTC(2027, 1, 21, 15, 10);
 
 $("title").textContent = CADEAU.titre;
-$("aside").textContent = CADEAU.clinDoeil;
 $("seat1").textContent = CADEAU.place1;
 $("seat2").textContent = CADEAU.place2;
 {
